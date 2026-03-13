@@ -35,14 +35,13 @@
             <div>
                 <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 ml-1">Nombre Completo</label>
                 <input type="text" id="nombre" required
-                    class="w-full px-5 py-3 rounded-[1.2rem] bg-slate-50 border-2 border-transparent focus:border-indigo-500/40 focus:bg-white outline-none transition-all text-slate-700 font-bold uppercase text-sm">
+                    class="w-full px-5 py-3 rounded-[1.2rem] bg-slate-50 border-2 border-transparent focus:border-indigo-500/40 focus:bg-white outline-none transition-all text-slate-700 font-bold uppercase">
             </div>
 
             <div>
                 <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 ml-1">CURP (18 caracteres)</label>
                 <input type="text" id="curp" required maxlength="18" oninput="validarCURP(this)"
-                    class="w-full px-5 py-3 rounded-[1.2rem] bg-slate-50 border-2 border-transparent focus:border-indigo-500/40 focus:bg-white outline-none transition-all text-slate-700 font-bold uppercase text-sm tracking-widest">
-                <!-- FIX: Feedback visual de validación de CURP -->
+                    class="w-full px-5 py-3 rounded-[1.2rem] bg-slate-50 border-2 border-transparent focus:border-indigo-500/40 focus:bg-white outline-none transition-all text-slate-700 font-bold uppercase">
                 <p id="curpError" class="hidden text-rose-500 text-[9px] font-black ml-2 mt-1 uppercase">
                     CURP inválida — requiere exactamente 18 caracteres alfanuméricos
                 </p>
@@ -64,7 +63,6 @@
                     class="w-full px-5 py-3 rounded-[1.2rem] bg-indigo-50 border-none text-indigo-700 font-bold uppercase text-sm outline-none">
             </div>
 
-            <!-- FIX: Niveles generados dinámicamente desde la config -->
             <div class="grid grid-cols-2 gap-4">
                 <div>
                     <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 ml-1">Nivel</label>
@@ -95,7 +93,6 @@
                 <div class="pt-4 space-y-3">
                     <input type="text" id="curpConsulta" maxlength="18" placeholder="CURP A BUSCAR"
                         class="w-full px-5 py-3 rounded-[1rem] bg-white border-none text-sm font-bold text-slate-700 shadow-sm outline-none uppercase">
-                    <!-- FIX: id para deshabilitar durante búsqueda -->
                     <button id="btnBuscar" onclick="buscarPorCurp()"
                         class="w-full bg-indigo-100 text-indigo-600 font-black py-3 rounded-[1rem] text-xs uppercase">
                         Recuperar Acceso
@@ -118,11 +115,9 @@
             <div id="qrcode" class="mb-4"></div>
             <h2 id="qrNombre" class="text-xl font-black text-slate-800 uppercase mb-1"></h2>
             <p id="qrID" class="text-slate-400 font-bold text-[10px] tracking-widest mb-1"></p>
-            <!-- FIX: Mostrar fecha de vencimiento en la credencial -->
             <p id="qrVence" class="text-emerald-600 font-bold text-[10px] tracking-widest mb-4"></p>
             <div class="flex justify-center gap-2 mb-4">
                 <span id="qrNivel" class="text-indigo-600 font-black text-[9px] uppercase bg-indigo-50 px-3 py-1 rounded-lg"></span>
-                <span id="qrPIN"   class="text-amber-600 font-black text-[9px] uppercase bg-amber-50 px-3 py-1 rounded-lg"></span>
             </div>
             <p class="text-[7px] text-slate-300 font-black uppercase tracking-[0.3em]">IBIME Gymnastics Club</p>
         </div>
@@ -138,7 +133,7 @@
     import { getFirestore, collection, doc, getDocs, query, where, runTransaction, setDoc }
         from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-    // ── CONFIG CENTRAL ── (idéntica en los 4 archivos)
+    // ── CONFIG CENTRAL ──
     const FIREBASE_CONFIG = {
         apiKey:      "AIzaSyBxBmuQY5n5ecf5Vy6vLPu_qKP726IaLzs",
         authDomain:  "gymnastics-club-by-ibime.firebaseapp.com",
@@ -148,7 +143,6 @@
     };
     const URL_GAS        = "https://script.google.com/macros/s/AKfycbwZg7nmuTA27A3rT6Pn6uDyfB4eyzbrFP5js09VNC1L-iMqG__DIvlFS59oH90HHu1Q/exec";
     const MEMBRESIA_DIAS = 30;
-    // FIX: Niveles centralizados — mismos en recepcion.html
     const NIVELES = [
         { value: "Baby Gym",     costo: 100 },
         { value: "Principiante", costo: 200 },
@@ -161,7 +155,7 @@
     const db  = getFirestore(app);
     let alumnoEncontrado = null;
 
-    // Poblar select de niveles dinámicamente
+    // Poblar select de niveles
     const selNivel = document.getElementById('nivel');
     NIVELES.forEach((n, i) => {
         const opt = document.createElement('option');
@@ -173,7 +167,7 @@
     });
     actualizarCosto();
 
-    // ── UI ────────────────────────────────────────────────────────────────────
+    // UI
     window.toggleMatricula = () => {
         const cond = document.getElementById('condicion').value;
         document.getElementById('campoMatricula').classList.toggle('hidden', cond === 'EXTERNO');
@@ -189,7 +183,6 @@
         document.getElementById('consultaContent').classList.toggle('accordion-open');
     };
 
-    // FIX: Validación de CURP con feedback visual en tiempo real
     window.validarCURP = (input) => {
         input.value = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
         const errEl  = document.getElementById('curpError');
@@ -198,7 +191,7 @@
         input.classList.toggle('input-error', !valido && input.value.length > 0);
     };
 
-    // ── REGISTRO ──────────────────────────────────────────────────────────────
+    // REGISTRO
     document.getElementById('registroForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const btn       = document.getElementById('btnGuardar');
@@ -224,7 +217,7 @@
                 return;
             }
 
-            // 2. FIX: Contador en config/contador_alumnos (sincronizado con el resto del sistema)
+            // 2. Contador en config/contador_alumnos
             const counterRef = doc(db, "config", "contador_alumnos");
             const nuevoID    = await runTransaction(db, async (tx) => {
                 const cSnap = await tx.get(counterRef);
@@ -233,36 +226,37 @@
                 return `IBI-GYM${String(num).padStart(6, '0')}`;
             });
 
-            // FIX: PIN aleatorio de 4 dígitos numéricos (más seguro que CURP)
-            const pinAcceso = String(Math.floor(1000 + Math.random() * 9000));
+            // Contraseña provisional por defecto
+            const contrasena = "Gymnastics2026";
 
-            // FIX CRÍTICO: Calcular y guardar vencimiento desde el registro
+            // Fecha y vencimiento
             const hoy         = new Date();
             const vencimiento = new Date(hoy);
             vencimiento.setDate(vencimiento.getDate() + MEMBRESIA_DIAS);
-            const vencimientoStr = vencimiento.toISOString().split('T')[0]; // YYYY-MM-DD
+            const vencimientoStr = vencimiento.toISOString().split('T')[0];
             const fechaHoy       = hoy.toLocaleDateString('es-MX');
 
-            // 3. Guardar en Firestore incluyendo vencimiento y estatus
+            // 3. Guardar en Firestore (sin pin, con contraseña)
             await setDoc(doc(db, "alumnos", nuevoID), {
-                nombre, curp, nivel, pago, pin: pinAcceso,
+                nombre, curp, nivel, pago,
                 condicion, matricula, fechaRegistro: fechaHoy,
-                vencimiento: vencimientoStr,  // ← ahora alumno.html y scanner.html lo leen
-                estatus: "ACTIVO"
+                vencimiento: vencimientoStr,
+                estatus: "ACTIVO",
+                contraseña: contrasena
             });
 
-            // 4. Espejo en Google Sheets
+            // 4. Espejo en Google Sheets (sin pin)
             fetch(URL_GAS, {
                 method: 'POST', mode: 'no-cors',
                 body: JSON.stringify({
                     accion: "NUEVO_USUARIO",
-                    id: nuevoID, nombre, curp, pin: pinAcceso,
+                    id: nuevoID, nombre, curp,
                     nivel, monto: pago, fecha: fechaHoy,
                     condicion, matricula, vencimiento: vencimientoStr
                 })
             }).catch(err => console.warn("Error Sheets:", err));
 
-            mostrarCredencial(nuevoID, nombre, nivel, pinAcceso, vencimientoStr);
+            mostrarCredencial(nuevoID, nombre, nivel, vencimientoStr);
 
         } catch (error) {
             console.error(error);
@@ -273,8 +267,7 @@
         }
     });
 
-    // ── BÚSQUEDA ──────────────────────────────────────────────────────────────
-    // FIX: Botón deshabilitado durante la búsqueda (evita peticiones duplicadas)
+    // BÚSQUEDA
     window.buscarPorCurp = async () => {
         const btn   = document.getElementById('btnBuscar');
         const curpB = document.getElementById('curpConsulta').value.trim().toUpperCase();
@@ -286,7 +279,7 @@
             const snap = await getDocs(query(collection(db, "alumnos"), where("curp", "==", curpB)));
             if (snap.empty) { alert("No se encontró ningún registro."); return; }
             const d = snap.docs[0];
-            mostrarCredencial(d.id, d.data().nombre, d.data().nivel, d.data().pin, d.data().vencimiento);
+            mostrarCredencial(d.id, d.data().nombre, d.data().nivel, d.data().vencimiento);
         } catch (e) {
             alert("Error de conexión.");
         } finally {
@@ -295,8 +288,8 @@
         }
     };
 
-    // ── CREDENCIAL ────────────────────────────────────────────────────────────
-    function mostrarCredencial(id, nombre, nivel, pin, vencimiento) {
+    // CREDENCIAL
+    function mostrarCredencial(id, nombre, nivel, vencimiento) {
         document.getElementById('formContainer').classList.add('hidden');
         document.getElementById('header').classList.add('hidden');
         document.getElementById('mensajeExistente').classList.add('hidden');
@@ -305,7 +298,6 @@
         document.getElementById('qrNombre').innerText = nombre;
         document.getElementById('qrID').innerText     = id;
         document.getElementById('qrNivel').innerText  = nivel;
-        document.getElementById('qrPIN').innerText    = `PIN: ${pin}`;
         document.getElementById('qrVence').innerText  = vencimiento ? `Vence: ${vencimiento}` : '';
 
         const qrC = document.getElementById("qrcode");
@@ -326,9 +318,8 @@
     window.enviarWhatsApp = () => {
         const nombre = document.getElementById('qrNombre').innerText;
         const id     = document.getElementById('qrID').innerText;
-        const pin    = document.getElementById('qrPIN').innerText;
         const vence  = document.getElementById('qrVence').innerText;
-        const msj    = `*IBIME GYMNASTICS CLUB*\n¡Bienvenido ${nombre}!\nTu ID: *${id}*\nTu ${pin}\n${vence}`;
+        const msj    = `*IBIME GYMNASTICS CLUB*\n¡Bienvenido ${nombre}!\nTu ID: *${id}*\n${vence}`;
         window.open(`https://wa.me/?text=${encodeURIComponent(msj)}`, '_blank');
     };
 
@@ -336,7 +327,7 @@
         if (alumnoEncontrado) {
             mostrarCredencial(
                 alumnoEncontrado.id, alumnoEncontrado.nombre,
-                alumnoEncontrado.nivel, alumnoEncontrado.pin, alumnoEncontrado.vencimiento
+                alumnoEncontrado.nivel, alumnoEncontrado.vencimiento
             );
         }
     };
